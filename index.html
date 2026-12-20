@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xəzinə Ovu: Nida Adası! — 2-ci Sinif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(155deg, #fffbeb 0%, #e0f2fe 48%, #dcfce7 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* Mobile fallback: keep the entry content reachable even if utility CSS loads late. */
+    #start-screen { min-height: 0; overflow-y: visible; }
+    #start-screen > div { max-height: none; }
+    main { min-height: 0; }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.98) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes coinPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.28) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    .animate-coin {
+      animation: coinPop 0.4s ease-out;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFall linear forwards;
+    }
+
+    #game-screen { min-height: 0; overflow-y: auto; }
+    #result-screen { min-height: 0; overflow-y: auto; }
+
+    .option-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -4px rgba(2, 132, 199, 0.22);
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col h-[100dvh] w-full overflow-hidden select-none">
+
+  <!-- ULTRA-COMPACT TOP HEADER (~38px): Slim single row maximizing question & option space -->
+  <header class="shrink-0 w-full h-9 sm:h-10 bg-white/95 backdrop-blur-md border-b border-amber-300 shadow-2xs z-30">
+    <div class="max-w-5xl mx-auto h-full px-2.5 sm:px-5 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+      <!-- Author & Phone in a compact pill -->
+      <div class="flex items-center gap-1.5 truncate text-amber-950 font-semibold">
+        <span class="w-4 h-4 rounded-md bg-gradient-to-br from-amber-500 to-orange-600 text-white font-display font-bold text-[10px] flex items-center justify-center shrink-0">🗺️</span>
+        <span class="truncate">Müəllim və müəllif: <strong>İsmayılova Arzu</strong></span>
+        <span class="text-amber-400 shrink-0">|</span>
+        <a href="tel:0554814636" class="text-sky-800 font-bold shrink-0 hover:underline">Tel: 055 481 46 36</a>
+      </div>
+
+      <!-- Gameplay Live HUD (visible during gameplay) & Sound Mute Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div id="header-hud" class="hidden items-center gap-1.5 sm:gap-2">
+          <span id="student-tag-pill" class="hidden md:inline-block px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-semibold max-w-[110px] truncate"></span>
+          <span id="question-counter" class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 font-display font-bold">
+            Addım 1/20
+          </span>
+          <span id="score-badge" class="px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 font-display font-bold">
+            🪙 0
+          </span>
+        </div>
+        <button
+          id="mute-btn"
+          type="button"
+          title="Səsi aç / bağla"
+          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs transition cursor-pointer"
+        >
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT CONTAINER: Fits completely inside remaining 100dvh -->
+  <main class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col justify-center overflow-hidden">
+
+    <!-- ==================== 1. START / ENTRY SCREEN ==================== -->
+    <section id="start-screen" class="animate-pop h-full max-h-full flex flex-col justify-center overflow-y-auto py-1">
+      <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-lg p-4 sm:p-6 relative overflow-hidden">
+        <!-- Prominent Author & Phone Banner on Entry Screen -->
+        <div class="mb-3.5 p-2.5 sm:p-3.5 rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-sky-100 border border-amber-300 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] sm:text-xs uppercase tracking-wider font-bold text-amber-800">Müəllim və müəllif</p>
+            <p class="font-display text-base sm:text-xl font-bold text-slate-900">İsmayılova Arzu <span class="text-xs font-medium text-amber-700"></span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] sm:text-xs uppercase tracking-wider font-bold text-sky-800">Telefon</p>
+            <p class="font-display text-sm sm:text-lg font-bold text-sky-900">📞 055 481 46 36</p>
+          </div>
+        </div>
+
+        <!-- Creative Title & Hero Treasure Chest Illustration -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
+          <div class="flex-1 space-y-1.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] sm:text-xs font-semibold">
+              🏴‍☠️ 2-ci sinif Azərbaycan dili • 20 Addımlıq Xəritə
+            </span>
+            <h1 class="font-display text-xl sm:text-3xl font-bold text-slate-900 leading-tight">
+              Xəzinə Ovu: <span class="text-amber-600">Nida Adası!</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 leading-snug">
+              20 suallıq xəritəni keç, 4 qızıl açarı topla və Nida Adasının böyük xəzinə sandığını aç!
+            </p>
+          </div>
+
+          <div class="hidden sm:flex w-36 shrink-0 justify-center">
+            <div class="animate-float bg-amber-50 border-2 border-amber-300 rounded-2xl p-2 w-36 shadow-sm">
+              <svg viewBox="0 0 200 120" class="w-full h-auto" role="img" aria-label="Nida Adası Xəzinə Sandığı və Xəritəsi">
+                <rect x="0" y="0" width="200" height="88" rx="14" fill="#e0f2fe" />
+                <path d="M0 84 Q100 72 200 84 L200 120 L0 120 Z" fill="#fde68a" />
+                <!-- Sun -->
+                <circle cx="162" cy="26" r="14" fill="#facc15" stroke="#eab308" stroke-width="2" />
+                <!-- Treasure Chest -->
+                <rect x="58" y="54" width="66" height="38" rx="6" fill="#b45309" stroke="#78350f" stroke-width="2.5" />
+                <path d="M58 56 Q91 34 124 56 Z" fill="#d97706" stroke="#78350f" stroke-width="2.5" />
+                <rect x="85" y="50" width="12" height="14" rx="2" fill="#facc15" stroke="#78350f" stroke-width="2" />
+                <!-- Floating Exclamation Badge -->
+                <circle cx="136" cy="46" r="15" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5" />
+                <rect x="133.5" y="36" width="5" height="9" rx="2.5" fill="#ffffff" />
+                <circle cx="136" cy="51" r="2.3" fill="#ffffff" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Textbook Rule Box (Page 75) -->
+        <div class="mt-3.5 rounded-2xl bg-sky-50/90 border border-sky-200 p-3 sm:p-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-md bg-teal-600 text-white font-display font-semibold text-[11px] sm:text-xs">
+              Bunları bilməliyik (Səh. 75)
+            </span>
+            <h2 class="font-display font-bold text-sm sm:text-base text-slate-900">NİDA CÜMLƏSİ</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Bəzi cümlələrdə <strong>hiss, həyəcan (qorxu, sevinc, kədər və s.)</strong> ifadə olunur. Belə cümlələrə <strong>nida cümləsi</strong> deyilir. Nida cümləsinin sonunda <strong>nida (!) işarəsi</strong> qoyulur; məsələn: <span class="font-semibold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded">“Qoy həmişə Günəş olsun!”</span>
+          </p>
+        </div>
+
+        <!-- Optional Student Name Input + Start Button -->
+        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input
+            id="student-name-input"
+            type="text"
+            maxlength="24"
+            placeholder="Şagirdin adı (istəyə bağlı)..."
+            class="flex-1 px-3.5 py-2.5 sm:py-3 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none text-xs sm:text-sm bg-slate-50"
+          />
+          <button
+            id="start-game-btn"
+            type="button"
+            class="px-7 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-[0.99] text-white font-display font-bold text-base sm:text-lg shadow-md shadow-amber-200 transition cursor-pointer shrink-0"
+          >
+            Macəraya Başla! 🗺️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ZERO-SCROLL FULL-VIEWPORT GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="hidden h-full max-h-full flex flex-col gap-1.5 sm:gap-2 overflow-hidden">
+      <!-- Compact Dotted Treasure Map Trail & 4 Golden Keys Bar -->
+      <div class="shrink-0 bg-white/95 rounded-xl sm:rounded-2xl border border-amber-300 px-2.5 sm:px-3.5 py-1.5 shadow-2xs flex items-center gap-2 sm:gap-3">
+        <span class="text-sm sm:text-base shrink-0" title="Başlanğıc gəmisi">⛵</span>
+
+        <!-- Dotted Treasure Map Trail with 20 Stepping Stones & Explorer Marker -->
+        <div class="relative flex-1 h-6 flex items-center">
+          <div class="w-full border-b-2 border-dashed border-amber-400"></div>
+          <div id="map-steps-container" class="absolute inset-0 flex items-center justify-between"></div>
+          <div
+            id="explorer-marker"
+            class="absolute -top-0.5 -translate-x-1/2 transition-all duration-300 text-sm sm:text-base drop-shadow pointer-events-none"
+            style="left: 0%;"
+          >
+            🧭
+          </div>
+        </div>
+
+        <span class="text-sm sm:text-base shrink-0" title="Xəzinə sandığı">💎</span>
+
+        <!-- 4 Golden Keys unlocked every 5 questions -->
+        <div id="keys-container" class="flex items-center gap-0.5 sm:gap-1 pl-1.5 border-l border-amber-200 shrink-0" title="4 Qızıl Açar (hər 5 addımda 1 açar)">
+          <span class="golden-key text-xs sm:text-sm opacity-30 transition-all duration-300" data-key="1">🗝️</span>
+          <span class="golden-key text-xs sm:text-sm opacity-30 transition-all duration-300" data-key="2">🗝️</span>
+          <span class="golden-key text-xs sm:text-sm opacity-30 transition-all duration-300" data-key="3">🗝️</span>
+          <span class="golden-key text-xs sm:text-sm opacity-30 transition-all duration-300" data-key="4">🗝️</span>
+        </div>
+      </div>
+
+      <!-- Main Question & Options Card: Fills remaining screen height cleanly -->
+      <div id="question-card" class="flex-1 min-h-0 bg-white rounded-2xl sm:rounded-3xl border-2 border-amber-200 shadow-lg p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-3 animate-pop overflow-hidden">
+        
+        <!-- Top Area: Question Tag, Illustration (if present), and Question Text -->
+        <div class="shrink-0 space-y-1.5 sm:space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="question-tag" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] sm:text-xs font-bold">
+              Dərslik qaydası
+            </span>
+            <span id="question-num-label" class="text-[11px] sm:text-xs font-semibold text-slate-400">
+              Sual 1 / 20
+            </span>
+          </div>
+
+          <!-- Compact Side-by-Side Illustration & Question Layout -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+            <div id="scene-box" class="hidden shrink-0 flex items-center gap-2.5 p-1.5 sm:p-2 rounded-xl bg-sky-50 border border-sky-200">
+              <div id="scene-svg-container" class="w-24 h-16 sm:w-32 sm:h-20 shrink-0 rounded-lg bg-white border border-sky-200 overflow-hidden"></div>
+              <p id="scene-caption" class="sm:hidden text-[11px] font-medium text-slate-700 leading-tight"></p>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <h2 id="question-text" class="font-display font-bold text-base sm:text-xl md:text-2xl text-slate-900 leading-snug">
+                Sual mətni...
+              </h2>
+              <p id="scene-caption-desktop" class="hidden sm:block text-xs text-sky-700 font-medium mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Area: 4 Answer Options in a responsive 1-col mobile / 2x2 tablet+desktop grid -->
+        <div id="options-container" class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 content-center"></div>
+
+        <!-- Bottom Area: Compact Feedback Strip (fixed height slot so layout never jumps) -->
+        <div id="feedback-slot" class="shrink-0 h-12 sm:h-14 flex items-center">
+          <div id="feedback-idle" class="w-full text-center text-[11px] sm:text-xs text-slate-400 font-medium">
+            Doğru cavabı seç, qızıl sikkə qazan və xəritədə irəlilə ⚡
+          </div>
+
+          <div id="feedback-box" class="hidden w-full h-full rounded-xl border px-3 py-1.5 flex flex-col justify-center">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p id="feedback-title" class="font-display font-bold text-xs sm:text-sm leading-tight truncate"></p>
+                <p id="feedback-desc" class="text-[11px] sm:text-xs opacity-90 truncate"></p>
+              </div>
+              <span id="feedback-icon" class="text-lg sm:text-xl shrink-0"></span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-black/10 overflow-hidden mt-1">
+              <div id="auto-advance-bar" class="h-full bg-current rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FINAL RESULTS SCREEN ==================== -->
+    <section id="result-screen" class="hidden animate-pop h-full max-h-full flex flex-col justify-center overflow-y-auto py-1">
+      <div id="confetti-layer" class="pointer-events-none"></div>
+      <div class="bg-white rounded-3xl border-2 border-amber-300 shadow-lg p-4 sm:p-7 text-center space-y-3.5 sm:space-y-4">
+        <div class="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-[11px] sm:text-xs font-semibold text-amber-950">
+          <span>Müəllim və müəllif: <strong>İsmayılova Arzu</strong></span>
+          <span>•</span>
+          <span>📞 Tel: 055 481 46 36</span>
+        </div>
+
+        <div id="result-emoji" class="text-4xl sm:text-5xl select-none">💎👑</div>
+
+        <div>
+          <span id="result-rank-badge" class="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 font-display font-bold text-xs sm:text-sm mb-1">
+            Qızıl Xəzinə Ovçusu
+          </span>
+          <h2 id="result-title" class="font-display text-xl sm:text-3xl font-bold text-slate-900">
+            Xəzinə sandığı açıldı!
+          </h2>
+          <p id="result-message" class="text-xs sm:text-sm text-slate-600 mt-1 max-w-lg mx-auto">
+            Nida Adasının bütün sirlərini kəşf etdin!
+          </p>
+        </div>
+
+        <!-- Score Summary Cards -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3 max-w-xl mx-auto">
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-2 sm:p-3">
+            <div class="text-[10px] sm:text-xs font-semibold text-sky-700">Addım</div>
+            <div class="font-display text-lg sm:text-2xl font-bold text-sky-950">20</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2 sm:p-3">
+            <div class="text-[10px] sm:text-xs font-semibold text-emerald-700">Qızıl Sikkə</div>
+            <div id="final-correct" class="font-display text-lg sm:text-2xl font-bold text-emerald-900">0</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-2 sm:p-3">
+            <div class="text-[10px] sm:text-xs font-semibold text-rose-700">Səhv</div>
+            <div id="final-wrong" class="font-display text-lg sm:text-2xl font-bold text-rose-900">0</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-2 sm:p-3">
+            <div class="text-[10px] sm:text-xs font-semibold text-amber-800">Uğur</div>
+            <div id="final-percent" class="font-display text-lg sm:text-2xl font-bold text-amber-950">0%</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            id="restart-game-btn"
+            type="button"
+            class="px-6 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 active:scale-[0.99] text-white font-display font-bold text-base sm:text-lg shadow-md shadow-amber-200 transition cursor-pointer"
+          >
+            Yenidən Oyna 🔄
+          </button>
+          <button
+            id="toggle-review-btn"
+            type="button"
+            class="hidden px-5 py-2.5 sm:py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-sm sm:text-base transition cursor-pointer"
+          >
+            📋 Səhvlərə Bax
+          </button>
+        </div>
+
+        <!-- Mistakes Review List -->
+        <div id="mistakes-review-box" class="hidden text-left mt-3 pt-3 border-t border-slate-200 max-h-36 overflow-y-auto space-y-2">
+          <div id="mistakes-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Custom Inline SVG Illustrations matching the 3 textbook pictures on Page 75:
+     * 1. 'rain_puppy': Girl holding a pink/red umbrella in the rain looking worried/sad at a wet puppy.
+     * 2. 'red_roses': Girl smiling in amazement/joy looking at red rose bushes.
+     * 3. 'river_dog': Boy in the river calling out in alarm/fear as a dog runs near the water.
+     */
+    const SCENE_SVGS = {
+      rain_puppy: `
+        <svg viewBox="0 0 180 120" class="w-full h-full" role="img" aria-label="Yağışda çətir altında qız və islanmış küçük">
+          <rect width="180" height="120" fill="#dbeafe"/>
+          <rect y="92" width="180" height="28" fill="#86efac"/>
+          <!-- Raindrops -->
+          <g stroke="#3b82f6" stroke-width="2" stroke-linecap="round">
+            <line x1="25" y1="12" x2="20" y2="24"/><line x1="55" y1="10" x2="50" y2="22"/>
+            <line x1="125" y1="14" x2="120" y2="26"/><line x1="155" y1="18" x2="150" y2="30"/>
+            <line x1="142" y1="45" x2="137" y2="57"/><line x1="165" y1="55" x2="160" y2="67"/>
+          </g>
+          <!-- Pink/Red Umbrella -->
+          <path d="M22 56 Q60 16 98 56 Z" fill="#ec4899" stroke="#be185d" stroke-width="2"/>
+          <line x1="60" y1="56" x2="60" y2="90" stroke="#78350f" stroke-width="2.5"/>
+          <!-- Girl -->
+          <circle cx="52" cy="66" r="10" fill="#fed7aa"/>
+          <path d="M44 76 L62 76 L66 96 L40 96 Z" fill="#f59e0b"/>
+          <!-- Wet Puppy in Puddle -->
+          <ellipse cx="128" cy="102" rx="22" ry="6" fill="#60a5fa" opacity="0.6"/>
+          <circle cx="122" cy="84" r="8" fill="#b45309"/>
+          <ellipse cx="133" cy="89" rx="10" ry="7" fill="#b45309"/>
+          <circle cx="119" cy="82" r="1.5" fill="#1e293b"/>
+        </svg>
+      `,
+      red_roses: `
+        <svg viewBox="0 0 180 120" class="w-full h-full" role="img" aria-label="Qızılgüllərə heyranlıqla baxan qız">
+          <rect width="180" height="120" fill="#fef9c3"/>
+          <rect y="95" width="180" height="25" fill="#bbf7d0"/>
+          <!-- Rose Bush -->
+          <circle cx="42" cy="72" r="28" fill="#22c55e"/>
+          <circle cx="72" cy="78" r="24" fill="#16a34a"/>
+          <!-- Red Roses -->
+          <circle cx="34" cy="62" r="7" fill="#e11d48"/><circle cx="56" cy="58" r="7" fill="#f43f5e"/>
+          <circle cx="46" cy="78" r="7" fill="#e11d48"/><circle cx="72" cy="72" r="7" fill="#f43f5e"/>
+          <!-- Admiring Girl -->
+          <circle cx="122" cy="54" r="13" fill="#fed7aa"/>
+          <circle cx="110" cy="46" r="6" fill="#78350f"/><circle cx="134" cy="46" r="6" fill="#78350f"/>
+          <circle cx="118" cy="52" r="1.8" fill="#1e293b"/><circle cx="126" cy="52" r="1.8" fill="#1e293b"/>
+          <circle cx="122" cy="59" r="2.5" fill="#e11d48"/>
+          <path d="M108 68 L136 68 L142 102 L102 102 Z" fill="#ef4444"/>
+        </svg>
+      `,
+      river_dog: `
+        <svg viewBox="0 0 180 120" class="w-full h-full" role="img" aria-label="Çayda üzən oğlan və sahildəki it">
+          <rect width="180" height="72" fill="#e0f2fe"/>
+          <!-- Grass Bank -->
+          <path d="M0 62 Q95 54 180 65 L180 85 L0 85 Z" fill="#4ade80"/>
+          <!-- River Water -->
+          <rect y="78" width="180" height="42" fill="#38bdf8"/>
+          <!-- Dog on Bank -->
+          <ellipse cx="52" cy="60" rx="14" ry="8" fill="#b45309"/>
+          <circle cx="66" cy="53" r="7" fill="#b45309"/>
+          <path d="M38 58 L30 50" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+          <!-- Boy in Water Calling Out -->
+          <circle cx="125" cy="84" r="10" fill="#fed7aa"/>
+          <path d="M116 78 Q125 70 134 78" fill="#78350f"/>
+          <path d="M115 92 L104 82" stroke="#fed7aa" stroke-width="4" stroke-linecap="round"/>
+          <path d="M95 102 Q125 94 155 102" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+        </svg>
+      `
+    };
+
+    /**
+     * 20 Varied Questions strictly aligned with 2nd-grade textbook (page 75).
+     * Correct answer indices rotate across all 20 questions without consecutive repeats:
+     * 1:A, 2:C, 3:D, 4:B, 5:A, 6:D, 7:B, 8:C, 9:A, 10:D,
+     * 11:B, 12:C, 13:A, 14:D, 15:B, 16:C, 17:A, 18:D, 19:B, 20:C
+     */
+    const QUESTIONS = [
+      {
+        id: 1,
+        tag: "Dərslik qaydası",
+        question: "Hansı cümlələrə nida cümləsi deyilir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Hiss və həyəcan (qorxu, sevinc, kədər və s.) ifadə edən cümlələrə",
+          "Yalnız günün vaxtını bildirən cümlələrə",
+          "Həmişə sual soruşan cümlələrə",
+          "Yalnız əşyaların rəngini sayan cümlələrə"
+        ],
+        correctIndex: 0, // A
+        explanation: "Qaydaya görə, hiss və həyəcan (qorxu, sevinc, kədər və s.) ifadə edən cümlələr nida cümləsidir."
+      },
+      {
+        id: 2,
+        tag: "Durğu işarəsi",
+        question: "Nida cümləsinin sonunda hansı durğu işarəsi qoyulur?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Vergül (,)",
+          "Sual işarəsi (?)",
+          "Nida işarəsi (!)",
+          "Nöqtə (.)"
+        ],
+        correctIndex: 2, // C
+        explanation: "Nida cümləsinin sonunda mütləq nida (!) işarəsi qoyulur."
+      },
+      {
+        id: 3,
+        tag: "Dərslik nümunəsi",
+        question: "Dərslikdəki qaydada nümunə kimi verilmiş nida cümləsi hansıdır?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Sabah məktəbə gedəcəyəm",
+          "Kitab neçənci səhifədədir",
+          "Göydə buludlar görünür",
+          "Qoy həmişə Günəş olsun"
+        ],
+        correctIndex: 3, // D
+        explanation: "Dərslikdəki qayda hissəsində “Qoy həmişə Günəş olsun!” nümunəsi verilmişdir."
+      },
+      {
+        id: 4,
+        tag: "Şəkil 1 • Yağış və küçük",
+        question: "Yağışın altında islanan balaca küçüyü görən çətirli qızın kədər və təəssüf hissini hansı nida cümləsi bildirir?",
+        sceneKey: "rain_puppy",
+        sceneCaption: "Çətir altındakı qız yağışda islanan balaca küçüyə baxır.",
+        options: [
+          "Küçüyün rəngi qəhvəyidir",
+          "Vay, yazıq küçük yağışda tam islanıb",
+          "Yağış nə vaxt yağmağa başladı",
+          "Çətir qırmızı parçadan tikilib"
+        ],
+        correctIndex: 1, // B
+        explanation: "“Vay, yazıq küçük yağışda tam islanıb!” cümləsində kədər və təəssüf hissi var."
+      },
+      {
+        id: 5,
+        tag: "Şəkil 2 • Qızılgüllər",
+        question: "Bağçada açılmış qızılgüllərə baxan qızın heyranlıq və sevincini hansı nida cümləsi ifadə edir?",
+        sceneKey: "red_roses",
+        sceneCaption: "Qız yaşıl kolun üstündəki qırmızı qızılgüllərə heyranlıqla baxır.",
+        options: [
+          "Bu qızılgüllər nə qədər gözəldir",
+          "Bağçada dörd qızılgül var",
+          "Güllər hansı fəsildə açır",
+          "Kolda yaşıl yarpaqlar bitib"
+        ],
+        correctIndex: 0, // A
+        explanation: "“Bu qızılgüllər nə qədər gözəldir!” cümləsi heyranlıq və sevinc bildirən nida cümləsidir."
+      },
+      {
+        id: 6,
+        tag: "Şəkil 3 • Çay və it",
+        question: "Çaya doğru qaçan iti görən oğlanın qorxu və həyəcanını hansı nida cümləsi göstərir?",
+        sceneKey: "river_dog",
+        sceneCaption: "Oğlan çayda üzərkən sahildə suya tərəf qaçan iti görüb səslənir.",
+        options: [
+          "Çayın suyu sərin və təmizdir",
+          "İt sahildə otların üstündədir",
+          "Sən üzməyi harada öyrəndin",
+          "Dayan, suya yaxınlaşma, təhlükəlidir"
+        ],
+        correctIndex: 3, // D
+        explanation: "“Dayan, suya yaxınlaşma, təhlükəlidir!” cümləsində qorxu və həyəcan ifadə olunur."
+      },
+      {
+        id: 7,
+        tag: "Nida cümləsini tap",
+        question: "Aşağıdakı cümlələrdən hansı nida cümləsidir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Mən ikinci sinifdə oxuyuram",
+          "Yaşasın, yarışda qalib gəldik",
+          "Quşlar ağaca qondu",
+          "Dərs saat neçədə başlayır"
+        ],
+        correctIndex: 1, // B
+        explanation: "“Yaşasın, yarışda qalib gəldik!” sevinc hissi ifadə edir və sonunda (!) işarəsi var."
+      },
+      {
+        id: 8,
+        tag: "Hissləri tanıyaq",
+        question: "“Ura, sabah tətilə çıxırıq!” cümləsində hansı hiss ifadə olunur?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Qorxu",
+          "Kədər",
+          "Sevinc",
+          "Təəccüb və qorxu"
+        ],
+        correctIndex: 2, // C
+        explanation: "Tətil xəbərinə sevinən uşağın bu cümləsində sevinc hissi ifadə olunur."
+      },
+      {
+        id: 9,
+        tag: "Qorxu hissi",
+        question: "Hansı nida cümləsində qorxu hissi ifadə olunmuşdur?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Aman, böyük it üstümüzə gəlir",
+          "Nə gözəl mənzərədir",
+          "Afərin, tapşırığı əla yazdın",
+          "Qoy həmişə Günəş olsun"
+        ],
+        correctIndex: 0, // A
+        explanation: "“Aman, böyük it üstümüzə gəlir!” cümləsində qorxu və həyəcan hissi var."
+      },
+      {
+        id: 10,
+        tag: "Kədər hissi",
+        question: "Hansı cümlədə kədər və məyusluq hissi duyulur?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Baxın, göy qurşağı çıxdı",
+          "Yaşasın, ad günümdür",
+          "Məktəb həyəti çox genişdir",
+          "Heyif, sevimli qələmim itdi"
+        ],
+        correctIndex: 3, // D
+        explanation: "“Heyif, sevimli qələmim itdi!” cümləsi kədər hissi bildirən nida cümləsidir."
+      },
+      {
+        id: 11,
+        tag: "Fərqli cümləni tap",
+        question: "Aşağıdakı cümlələrdən hansı nida cümləsi DEYİL?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Oh, hava nə gözəldir",
+          "Anam bazardan alma aldı",
+          "Vay, stəkan yerə düşdü",
+          "Əhsən, çox düz dedin"
+        ],
+        correctIndex: 1, // B
+        explanation: "“Anam bazardan alma aldı.” adi məlumat verən cümlədir, hiss və həyəcan bildirmir."
+      },
+      {
+        id: 12,
+        tag: "Cümləni tamamla",
+        question: "“Bəh-bəh, anamın bişirdiyi tort necə də dadlıdır__” cümləsinin sonuna hansı işarə qoyulmalıdır?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Nöqtə (.)",
+          "Sual işarəsi (?)",
+          "Nida işarəsi (!)",
+          "Vergül (,)"
+        ],
+        correctIndex: 2, // C
+        explanation: "Heyranlıq və sevinc bildirən bu cümlənin sonunda nida (!) işarəsi qoyulmalıdır."
+      },
+      {
+        id: 13,
+        tag: "Heyranlıq hissi",
+        question: "Uca dağları və yaşıl meşəni görən şagirdin heyranlığını hansı cümlə ifadə edir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Vətənimizin təbiəti nə qədər füsunkardır",
+          "Meşədə müxtəlif ağaclar bitir",
+          "Dağın hündürlüyü nə qədərdir",
+          "Sabah meşəyə gəzintiyə gedəcəyik"
+        ],
+        correctIndex: 0, // A
+        explanation: "“Vətənimizin təbiəti nə qədər füsunkardır!” heyranlıq hissini bildirən nida cümləsidir."
+      },
+      {
+        id: 14,
+        tag: "Qayda biliyi",
+        question: "Dərslik qaydasına əsasən, nida cümlələrində hansı hisslər ifadə oluna bilər?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Yalnız rəqəmlər və ölçülər",
+          "Yalnız həftənin günləri",
+          "Yalnız fəsillərin adları",
+          "Qorxu, sevinc, kədər və digər hisslər"
+        ],
+        correctIndex: 3, // D
+        explanation: "Dərslikdə qeyd olunur ki, nida cümlələrində qorxu, sevinc, kədər və s. hisslər ifadə olunur."
+      },
+      {
+        id: 15,
+        tag: "Hissləri fərqləndir",
+        question: "Hansı cümlə hiss və həyəcanla söylənilən nida cümləsidir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Mən səhər tezdən oyandım",
+          "Ehtiyatlı ol, yol sürüşkəndir",
+          "Sən dərsini oxudunmu",
+          "Stolun üstündə kitab var"
+        ],
+        correctIndex: 1, // B
+        explanation: "“Ehtiyatlı ol, yol sürüşkəndir!” həyəcan və xəbərdarlıq bildirən nida cümləsidir və sonunda (!) qoyulur."
+      },
+      {
+        id: 16,
+        tag: "Sevinc və tərif",
+        question: "Dostu yarışda birinci yerə çıxanda ona deyilən nida cümləsi hansı ola bilər?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Yarış məktəbin zalında keçirildi",
+          "Sən neçənci sinifdə oxuyursan",
+          "Təbrik edirəm, sən qalib oldun",
+          "Zalda çoxlu tamaşaçı var idi"
+        ],
+        correctIndex: 2, // C
+        explanation: "“Təbrik edirəm, sən qalib oldun!” sevinc və təbrik hissi ifadə edən nida cümləsidir."
+      },
+      {
+        id: 17,
+        tag: "Həyəcan hissi",
+        question: "“Tez olun, avtobus yola düşür!” cümləsi nə üçün nida cümləsidir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Həyəcan və tələskənlik hissi ifadə etdiyi üçün",
+          "Sual soruşduğu üçün",
+          "Avtobusun rəngini bildirdiyi üçün",
+          "Yalnız iki sözdən ibarət olduğu üçün"
+        ],
+        correctIndex: 0, // A
+        explanation: "Bu cümlədə güclü həyəcan ifadə olunur və sonunda nida işarəsi qoyulub."
+      },
+      {
+        id: 18,
+        tag: "Kədər və qayğı",
+        question: "Qanadı yaralanmış quşu görən uşağın deyə biləcəyi nida cümləsi hansıdır?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Quşlar payızda isti ölkələrə uçur",
+          "Bu quşun adı nədir",
+          "Ağacın budağında yuva var",
+          "Yazıq quşcuğaz, qanadı ağrıyır"
+        ],
+        correctIndex: 3, // D
+        explanation: "“Yazıq quşcuğaz, qanadı ağrıyır!” kədər və şəfqət hissi bildirən nida cümləsidir."
+      },
+      {
+        id: 19,
+        tag: "Qaydanı yoxlayaq",
+        question: "Adi nəqli cümləni nida cümləsinə çevirəndə nə dəyişir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Cümlədəki bütün sözlər silinir",
+          "Cümlə hiss-həyəcanla deyilir və sonunda (!) işarəsi qoyulur",
+          "Cümlənin sonuna sual işarəsi (?) qoyulur",
+          "Heç nə dəyişmir"
+        ],
+        correctIndex: 1, // B
+        explanation: "Nida cümləsi hiss və həyəcanla söylənilir və sonunda nida (!) işarəsi qoyulur."
+      },
+      {
+        id: 20,
+        tag: "Yekun sınaq",
+        question: "Aşağıdakılardan hansı sevinc və arzu bildirən nida cümləsidir?",
+        sceneKey: null,
+        sceneCaption: "",
+        options: [
+          "Dünən axşam güclü külək əsdi",
+          "Sən yay tətilində kəndə gedəcəksənmi",
+          "Qoy həmişə Günəş olsun",
+          "Ağacların yarpaqları saralıb"
+        ],
+        correctIndex: 2, // C
+        explanation: "Dərslikdəki qaydaya əsasən, “Qoy həmişə Günəş olsun!” arzu və sevinc bildirən nida cümləsidir və sonunda (!) qoyulur."
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    // Game State
+    let currentIndex = 0;
+    let score = 0;
+    let isLocked = false;
+    let isMuted = false;
+    let studentName = "";
+    let transitionTimeoutId = null;
+    let mistakes = [];
+    let audioCtx = null;
+
+    // DOM References
+    const headerHud = document.getElementById("header-hud");
+    const studentTagPill = document.getElementById("student-tag-pill");
+    const muteBtn = document.getElementById("mute-btn");
+    const studentNameInput = document.getElementById("student-name-input");
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const startGameBtn = document.getElementById("start-game-btn");
+    const restartGameBtn = document.getElementById("restart-game-btn");
+    const toggleReviewBtn = document.getElementById("toggle-review-btn");
+
+    const questionCounter = document.getElementById("question-counter");
+    const questionNumLabel = document.getElementById("question-num-label");
+    const questionTag = document.getElementById("question-tag");
+    const scoreBadge = document.getElementById("score-badge");
+    const mapStepsContainer = document.getElementById("map-steps-container");
+    const explorerMarker = document.getElementById("explorer-marker");
+    const keysContainer = document.getElementById("keys-container");
+
+    const questionCard = document.getElementById("question-card");
+    const sceneBox = document.getElementById("scene-box");
+    const sceneSvgContainer = document.getElementById("scene-svg-container");
+    const sceneCaption = document.getElementById("scene-caption");
+    const sceneCaptionDesktop = document.getElementById("scene-caption-desktop");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+
+    const feedbackIdle = document.getElementById("feedback-idle");
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDesc = document.getElementById("feedback-desc");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const autoAdvanceBar = document.getElementById("auto-advance-bar");
+
+    const resultEmoji = document.getElementById("result-emoji");
+    const resultRankBadge = document.getElementById("result-rank-badge");
+    const resultTitle = document.getElementById("result-title");
+    const resultMessage = document.getElementById("result-message");
+    const finalCorrect = document.getElementById("final-correct");
+    const finalWrong = document.getElementById("final-wrong");
+    const finalPercent = document.getElementById("final-percent");
+    const mistakesReviewBox = document.getElementById("mistakes-review-box");
+    const mistakesList = document.getElementById("mistakes-list");
+    const confettiLayer = document.getElementById("confetti-layer");
+
+    /**
+     * Plays a cheerful coin-collect chime on correct answer or gentle boing on wrong answer.
+     */
+    function playFeedbackSound(isCorrect) {
+      if (isMuted) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (isCorrect) {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(659.25, now);
+          osc.frequency.setValueAtTime(987.77, now + 0.09);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(250, now);
+          osc.frequency.linearRampToValueAtTime(195, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (_) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    /**
+     * Builds the 20 stepping stones on the Treasure Map Trail and updates explorer & keys.
+     */
+    function buildTreasureMapTrail() {
+      mapStepsContainer.innerHTML = "";
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const dot = document.createElement("span");
+        const isMilestone = (i + 1) % 5 === 0;
+        dot.className = isMilestone
+          ? "map-dot w-2.5 h-2.5 rounded-full bg-amber-300 border border-amber-600 transition-all duration-300"
+          : "map-dot w-1.5 h-1.5 rounded-full bg-amber-200 border border-amber-400 transition-all duration-300";
+        dot.dataset.step = String(i);
+        mapStepsContainer.appendChild(dot);
+      }
+    }
+
+    function updateTreasureMapTrail(stepIndex) {
+      const dots = mapStepsContainer.querySelectorAll(".map-dot");
+      dots.forEach((dot, idx) => {
+        if (idx < stepIndex) {
+          dot.classList.remove("bg-amber-200", "bg-amber-300");
+          dot.classList.add("bg-emerald-500", "border-emerald-700");
+        } else if (idx === stepIndex) {
+          dot.classList.add("scale-125", "bg-amber-500");
+        } else {
+          dot.classList.remove("scale-125", "bg-emerald-500", "border-emerald-700");
+        }
+      });
+
+      const pct = (stepIndex / (QUESTIONS.length - 1)) * 100;
+      explorerMarker.style.left = `${Math.min(100, Math.max(0, pct))}%`;
+
+      // Unlock 1 Golden Key every 5 steps completed
+      const unlockedKeys = Math.floor(stepIndex / 5);
+      const keyEls = keysContainer.querySelectorAll(".golden-key");
+      keyEls.forEach((el, idx) => {
+        if (idx < unlockedKeys) {
+          el.classList.remove("opacity-30");
+          el.classList.add("opacity-100", "scale-110");
+        } else {
+          el.classList.add("opacity-30");
+          el.classList.remove("opacity-100", "scale-110");
+        }
+      });
+    }
+
+    /**
+     * Safely clears any active transition timeout so questions never skip or stall.
+     */
+    function clearPendingTransition() {
+      if (transitionTimeoutId !== null) {
+        clearTimeout(transitionTimeoutId);
+        transitionTimeoutId = null;
+      }
+    }
+
+    /**
+     * Initializes/Resets the game and renders Question 1.
+     */
+    function startGame() {
+      clearPendingTransition();
+      currentIndex = 0;
+      score = 0;
+      isLocked = false;
+      mistakes = [];
+      confettiLayer.innerHTML = "";
+
+      const enteredName = (studentNameInput.value || "").trim();
+      if (enteredName) {
+        studentName = enteredName;
+      }
+
+      if (studentName) {
+        studentTagPill.textContent = `🧭 ${studentName}`;
+        studentTagPill.classList.remove("hidden");
+      } else {
+        studentTagPill.classList.add("hidden");
+      }
+
+      headerHud.classList.remove("hidden");
+      headerHud.classList.add("flex");
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      mistakesReviewBox.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      buildTreasureMapTrail();
+      updateScoreDisplay(false);
+      renderCurrentQuestion();
+    }
+
+    function updateScoreDisplay(animate = true) {
+      scoreBadge.textContent = `🪙 ${score}`;
+      if (animate) {
+        scoreBadge.classList.remove("animate-coin");
+        void scoreBadge.offsetWidth;
+        scoreBadge.classList.add("animate-coin");
+      }
+    }
+
+    /**
+     * Renders the question at `currentIndex` and sets up fresh, unlocked option buttons.
+     */
+    function renderCurrentQuestion() {
+      clearPendingTransition();
+      isLocked = false;
+
+      const q = QUESTIONS[currentIndex];
+      if (!q) {
+        showResults();
+        return;
+      }
+
+      questionCard.classList.remove("animate-pop");
+      void questionCard.offsetWidth;
+      questionCard.classList.add("animate-pop");
+
+      questionCounter.textContent = `Addım ${currentIndex + 1}/${QUESTIONS.length}`;
+      questionNumLabel.textContent = `Xəritə addımı ${currentIndex + 1} / ${QUESTIONS.length}`;
+      questionTag.textContent = `🗺️ ${q.tag}`;
+      updateTreasureMapTrail(currentIndex);
+
+      if (q.sceneKey && SCENE_SVGS[q.sceneKey]) {
+        sceneBox.classList.remove("hidden");
+        sceneSvgContainer.innerHTML = SCENE_SVGS[q.sceneKey];
+        sceneCaption.textContent = q.sceneCaption;
+        sceneCaptionDesktop.textContent = q.sceneCaption;
+        sceneCaptionDesktop.classList.remove("hidden");
+      } else {
+        sceneBox.classList.add("hidden");
+        sceneSvgContainer.innerHTML = "";
+        sceneCaptionDesktop.classList.add("hidden");
+      }
+
+      questionText.textContent = q.question;
+
+      // Reset feedback slot
+      feedbackBox.classList.add("hidden");
+      feedbackIdle.classList.remove("hidden");
+      autoAdvanceBar.style.transition = "none";
+      autoAdvanceBar.style.width = "0%";
+
+      // Build the 4 option buttons (A, B, C, D) in compact 2x2 / mobile-fit cards
+      optionsContainer.innerHTML = "";
+      q.options.forEach((optionText, idx) => {
+        const letter = LETTERS[idx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "option-card w-full h-full text-left flex items-center gap-2.5 sm:gap-3 px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl border-2 border-slate-200 bg-slate-50/90 hover:bg-sky-50 hover:border-sky-400 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400";
+
+        const badge = document.createElement("span");
+        badge.className =
+          "option-badge w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg sm:rounded-xl bg-white border-2 border-slate-200 text-slate-800 font-display font-bold text-sm sm:text-base flex items-center justify-center";
+        badge.textContent = letter;
+
+        const label = document.createElement("span");
+        label.className = "text-xs sm:text-sm md:text-base font-medium text-slate-800 leading-snug flex-1";
+        label.textContent = optionText;
+
+        const statusMark = document.createElement("span");
+        statusMark.className = "option-status text-base sm:text-lg font-bold shrink-0";
+        statusMark.textContent = "";
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+        btn.appendChild(statusMark);
+
+        btn.addEventListener("click", () => onOptionClicked(idx));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Handles clicking any option button on ANY question (1 through 20).
+     */
+    function onOptionClicked(selectedIndex) {
+      if (isLocked) return;
+      isLocked = true;
+
+      const q = QUESTIONS[currentIndex];
+      const isCorrect = selectedIndex === q.correctIndex;
+
+      playFeedbackSound(isCorrect);
+
+      if (isCorrect) {
+        score += 1;
+        updateScoreDisplay(true);
+      } else {
+        mistakes.push({
+          number: q.id,
+          question: q.question,
+          chosenText: `${LETTERS[selectedIndex]}) ${q.options[selectedIndex]}`,
+          correctText: `${LETTERS[q.correctIndex]}) ${q.options[q.correctIndex]}`,
+          explanation: q.explanation
+        });
+      }
+
+      // Advance explorer marker one step forward visually on the dotted map trail
+      updateTreasureMapTrail(Math.min(QUESTIONS.length - 1, currentIndex + 1));
+
+      const buttons = optionsContainer.querySelectorAll("button.option-card");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-sky-50", "hover:border-sky-400", "cursor-pointer");
+        btn.classList.add("cursor-default");
+
+        const badge = btn.querySelector(".option-badge");
+        const statusMark = btn.querySelector(".option-status");
+
+        if (idx === q.correctIndex) {
+          btn.classList.remove("border-slate-200", "bg-slate-50/90");
+          btn.classList.add("border-emerald-500", "bg-emerald-50", "ring-2", "ring-emerald-200");
+          badge.classList.remove("bg-white", "border-slate-200", "text-slate-800");
+          badge.classList.add("bg-emerald-500", "border-emerald-500", "text-white");
+          statusMark.textContent = "✓";
+          statusMark.classList.add("text-emerald-600");
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.remove("border-slate-200", "bg-slate-50/90");
+          btn.classList.add("border-rose-500", "bg-rose-50", "ring-2", "ring-rose-200");
+          badge.classList.remove("bg-white", "border-slate-200", "text-slate-800");
+          badge.classList.add("bg-rose-500", "border-rose-500", "text-white");
+          statusMark.textContent = "✕";
+          statusMark.classList.add("text-rose-600");
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      });
+
+      feedbackIdle.classList.add("hidden");
+      feedbackBox.classList.remove(
+        "hidden",
+        "bg-emerald-50", "border-emerald-300", "text-emerald-950",
+        "bg-rose-50", "border-rose-300", "text-rose-950"
+      );
+
+      if (isCorrect) {
+        feedbackBox.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-950");
+        feedbackIcon.textContent = "🪙";
+        feedbackTitle.textContent = "+1 Qızıl Sikkə! Doğru cavab!";
+        feedbackDesc.textContent = q.explanation;
+      } else {
+        feedbackBox.classList.add("bg-rose-50", "border-rose-300", "text-rose-950");
+        feedbackIcon.textContent = "🧭";
+        feedbackTitle.textContent = `Doğru yol: ${LETTERS[q.correctIndex]} variantı`;
+        feedbackDesc.textContent = q.explanation;
+      }
+
+      requestAnimationFrame(() => {
+        autoAdvanceBar.style.transition = "width 0.72s linear";
+        autoAdvanceBar.style.width = "100%";
+      });
+
+      clearPendingTransition();
+      transitionTimeoutId = setTimeout(() => {
+        transitionTimeoutId = null;
+        currentIndex += 1;
+        if (currentIndex < QUESTIONS.length) {
+          renderCurrentQuestion();
+        } else {
+          showResults();
+        }
+      }, 760);
+    }
+
+    /**
+     * Spawns celebratory golden confetti when the Treasure Chest opens.
+     */
+    function launchTreasureConfetti() {
+      confettiLayer.innerHTML = "";
+      const colors = ["#f59e0b", "#10b981", "#0ea5e9", "#f43f5e", "#eab308"];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece rounded-sm";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${6 + Math.random() * 6}px`;
+        piece.style.height = `${8 + Math.random() * 8}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+        piece.style.animationDelay = `${Math.random() * 0.4}s`;
+        confettiLayer.appendChild(piece);
+      }
+    }
+
+    /**
+     * Displays the final results screen after Question 20.
+     */
+    function showResults() {
+      clearPendingTransition();
+      gameScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const wrongCount = QUESTIONS.length - score;
+      const percent = Math.round((score / QUESTIONS.length) * 100);
+      const namePrefix = studentName ? `${studentName}, ` : "";
+
+      finalCorrect.textContent = `🪙 ${score}`;
+      finalWrong.textContent = String(wrongCount);
+      finalPercent.textContent = `${percent}%`;
+
+      if (score >= 18) {
+        resultEmoji.textContent = "💎👑";
+        resultRankBadge.textContent = "🏆 Qızıl Xəzinə Ovçusu";
+        resultTitle.textContent = `${namePrefix}böyük xəzinə sandığı açıldı!`;
+        resultMessage.textContent = "Bütün 4 qızıl açarı topladın və Nida Adasının əsl qəhrəmanı oldun!";
+        launchTreasureConfetti();
+      } else if (score >= 14) {
+        resultEmoji.textContent = "🗝️🌟";
+        resultRankBadge.textContent = "⛵ Usta Dənizçi";
+        resultTitle.textContent = `${namePrefix}xəzinəyə çatdın!`;
+        resultMessage.textContent = "Nida cümlələrini çox yaxşı tapdın. Yenidən oynayıb bütün 20 qızıl sikkəni toplaya bilərsən!";
+        launchTreasureConfetti();
+      } else {
+        resultEmoji.textContent = "🗺️🧭";
+        resultRankBadge.textContent = "🔍 Gənc Kəşfiyyatçı";
+        resultTitle.textContent = `${namePrefix}macəranı tamamladın!`;
+        resultMessage.textContent = "Səhvlərə baxıb xəritəni yenidən keç, növbəti səfərdə xəzinə sandığını tam açacaqsan!";
+      }
+
+      if (mistakes.length > 0) {
+        toggleReviewBtn.classList.remove("hidden");
+        mistakesList.innerHTML = "";
+        mistakes.forEach((m) => {
+          const item = document.createElement("div");
+          item.className = "p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-0.5";
+          item.innerHTML = `
+            <div class="font-bold text-slate-900">Sual ${m.number}: ${m.question}</div>
+            <div class="text-rose-700">Sənin cavabın: <span class="font-semibold">${m.chosenText}</span></div>
+            <div class="text-emerald-700">Doğru cavab: <span class="font-semibold">${m.correctText}</span></div>
+          `;
+          mistakesList.appendChild(item);
+        });
+      } else {
+        toggleReviewBtn.classList.add("hidden");
+      }
+    }
+
+    // Event Listeners
+    startGameBtn.addEventListener("click", startGame);
+    restartGameBtn.addEventListener("click", startGame);
+    toggleReviewBtn.addEventListener("click", () => {
+      mistakesReviewBox.classList.toggle("hidden");
+    });
+    muteBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    });
+  </script>
+</body>
+</html>
